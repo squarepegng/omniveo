@@ -337,14 +337,6 @@ a.card:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
 
 .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0 40px; margin-top: clamp(28px, 3vw, 44px); border-top: 1px solid rgb(255 255 255 / .16); padding-top: 12px; }
 .foot small { min-height: 44px; display: flex; align-items: center; font-size: 14px; color: rgb(255 255 255 / .66); }
-.foot details[open] { flex-basis: 100%; }
-.foot summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; font-size: 14px; color: rgb(255 255 255 / .72); }
-.foot summary:hover { color: #fff; }
-.foot summary::-webkit-details-marker { display: none; }
-.foot summary svg { width: 18px; height: 18px; transition: transform 160ms var(--ease); }
-.foot details[open] summary svg { transform: rotate(180deg); }
-.credits { columns: 2; column-gap: 48px; padding: 8px 0 20px; color: rgb(255 255 255 / .72); font-size: 14px; }
-.credits li { break-inside: avoid; padding: 5px 0; }
 
 /* Phone ------------------------------------------------------------- */
 @media (max-width: 1100px) {
@@ -402,7 +394,6 @@ a.card:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
   .products-head { display: block; margin-bottom: 32px; }
   .products-head p { margin-top: 16px; }
   .foot-top { flex-direction: column; gap: 40px; }
-  .credits { columns: 1; }
 }
 
 /* The smallest phones: a tighter menu, so all three links fit. */
