@@ -373,6 +373,8 @@ a.card:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
   .finale-text { padding-top: 80px; }
   .finale p { text-wrap: balance; }
   .foot-cols { gap: 72px; }
+  .foot-base { flex-direction: column; padding-top: 16px; }
+  .foot small { min-height: 30px; }
   .foot-cols a, .foot-cols span { min-height: 44px; }
   .team { gap: 8px; }
   .story h2 { font-size: min(13.4vw, 76px); }
