@@ -110,7 +110,7 @@ h2 {
   position: relative; isolation: isolate; overflow: hidden;
   margin-top: -68px; min-height: min(100vh, 1000px); min-height: min(100svh, 1000px);
   display: flex; align-items: center;
-  background: var(--olive); color: #fff;
+  background: var(--olive) url(img/olive-brush.jpg?v=70602800) 0 0 / 720px; color: #fff;
 }
 /* The picture melts into the page instead of ending in a cut. */
 .open::after {

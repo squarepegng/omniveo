@@ -61,7 +61,7 @@
   ].join('\n');
   var FRAG = [
     'precision highp float;',
-    'uniform sampler2D open, shut, words; uniform vec2 size; uniform vec4 frame; uniform float across, said, blink, glint;',
+    'uniform sampler2D open, shut, words, wall; uniform vec2 size; uniform vec4 frame; uniform float across, said, blink, glint;',
     'varying vec2 place, at; varying float light;',
     'void main(){',
     '  vec2 p = place;',
@@ -82,6 +82,12 @@
     '  vec2 in01 = (at - frame.xy) / frame.zw;',
     '  float show = across > .5 ? clamp(in01.x / .18, 0., 1.) : clamp(in01.y / .12, 0., 1.);',
     '  col = mix(vec3(85., 91., 64.) / 255., col, show);',
+    // brushwork on the wall behind her only: anything olive is wall, so skin, hair and dress stay clean.
+    // It hangs still while she sways, and bends with the water
+    '  float hi = max(col.g, .004);',
+    '  float bare = smoothstep(-.03, .04, (col.g - col.r) / hi) * smoothstep(.12, .24, (col.g - col.b) / hi) * smoothstep(.196, .306, col.g);',
+    '  float grain = fract(sin(dot(mod(floor(at * 1.5), 512.), vec2(12.9898, 78.233))) * 43758.5453) - .5;',
+    '  col += bare * (texture2D(wall, at / 720.).rgb - vec3(85., 91., 64.) / 255. + grain * .016);',
     '  col *= light;',
     '  col = mix(col, vec3(1.), texture2D(words, at / size).a * said);',
     '  gl_FragColor = vec4(col, 1.);',
@@ -90,7 +96,7 @@
 
   function load(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
 
-  Promise.all([load(still.currentSrc || still.src), load('img/hero-blink.jpg?v=7520d375'), document.fonts ? document.fonts.ready : 0]).then(function (pics) {
+  Promise.all([load(still.currentSrc || still.src), load('img/hero-blink.jpg?v=7520d375'), load('img/olive-brush.jpg?v=70602800'), document.fonts ? document.fonts.ready : 0]).then(function (pics) {
     var c = document.createElement('canvas');
     c.className = 'open-water'; c.setAttribute('aria-hidden', 'true');
     var g = c.getContext('webgl', { alpha: false, antialias: false });
@@ -120,10 +126,13 @@
       g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
       g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
     });
-    var u = {}; ['open', 'shut', 'words', 'size', 'box', 'frame', 'across', 'said', 't', 'blink', 'glint', 'look', 'wave', 'roll', 'drops'].forEach(function (k) { u[k] = g.getUniformLocation(prog, k); });
-    g.uniform1i(u.open, 0); g.uniform1i(u.shut, 1); g.uniform1i(u.words, 2);
+    g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, g.createTexture());
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, pics[2]); g.generateMipmap(g.TEXTURE_2D);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
+    var u = {}; ['wall', 'open', 'shut', 'words', 'size', 'box', 'frame', 'across', 'said', 't', 'blink', 'glint', 'look', 'wave', 'roll', 'drops'].forEach(function (k) { u[k] = g.getUniformLocation(prog, k); });
+    g.uniform1i(u.open, 0); g.uniform1i(u.shut, 1); g.uniform1i(u.words, 2); g.uniform1i(u.wall, 3);
 
-    var hero = still.parentNode, title = hero.querySelector('h1'), ease = 1, box = [0, 0, 1, 1];
+    var hero = still.closest('.open'), title = hero.querySelector('h1'), ease = 1, box = [0, 0, 1, 1];
 
     // copy the headline letter by letter from where the browser has set it
     function write(b, k) {
