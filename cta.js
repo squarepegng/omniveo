@@ -12,7 +12,10 @@
 
     function draw() {
       var tail = h * 1.12, soft = 56, front = p * (w + soft + 16);
-      g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath();
+      g.clearRect(0, 0, w, h); g.save();
+      // The dots are cut to the pill here: Safari on iPhone does not clip blended layers to round corners.
+      g.beginPath(); g.arc(h / 2, h / 2, h / 2, Math.PI / 2, Math.PI * 1.5); g.arc(w - h / 2, h / 2, h / 2, -Math.PI / 2, Math.PI / 2); g.closePath(); g.clip();
+      g.fillStyle = '#fff'; g.beginPath();
       for (var j = 0, y = h / 2 - Math.ceil(h / 2 / GAP) * GAP; y < h + GAP; y += GAP, j++) {
         for (var i = 0, x = w - GAP / 2; x > -GAP; x -= GAP, i++) {
           var far = w - x, rest = Math.max(0, 1 - far / tail);
@@ -20,7 +23,7 @@
           if (r > .35) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.2832); }
         }
       }
-      g.fill();
+      g.fill(); g.restore();
     }
     function tick(now) {
       var dt = Math.min(now - last, 40) / 1000; last = now;

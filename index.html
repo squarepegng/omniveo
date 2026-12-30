@@ -16,7 +16,7 @@
 <link rel="icon" href="img/mark-white.png?v=83cfc244" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=ae2ac96c">
+<link rel="stylesheet" href="style.css?v=701cf386">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -25,12 +25,13 @@
 <header class="head" id="top">
   <div class="wrap head-row">
     <a class="logo" href="#top" aria-label="OmniVeo, back to top"><img src="img/logo-black.png?v=9660b1b2" alt="" width="102" height="92">OmniVeo</a>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" id="menu" aria-label="Main">
       <a href="#products">Products</a>
       <a href="#story">Story</a>
       <a class="nav-contact" href="#contact">Contact</a>
     </nav>
     <a class="cta cta-sm" href="#contact"><span class="cta-label">Get in touch</span></a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
   </div>
 </header>
 
@@ -190,8 +191,8 @@
   </div>
 </footer>
 
-<script src="hero.js?v=bf9f181b" defer></script>
-<script src="cta.js?v=8da8ec0d" defer></script>
+<script src="hero.js?v=7688c323" defer></script>
+<script src="cta.js?v=27f1cd3d" defer></script>
 <script src="mission.js?v=6d671b40" defer></script>
 <script src="cards.js?v=dad262f6" defer></script>
 <script src="story.js?v=58ce74b7" defer></script>
@@ -200,6 +201,18 @@
 (function () {
   var head = document.querySelector('.head'), line = document.querySelector('.open h1');
   new IntersectionObserver(function (es) { head.classList.toggle('solid', es[es.length - 1].intersectionRatio < .99); }, { rootMargin: '-72px 0px 9999px 0px', threshold: [.99, 1] }).observe(line);
+
+  /* Phones: the links live behind a menu button. While it is open the page behind stays still and out of reach. */
+  var button = document.querySelector('.menu-button'), root = document.documentElement, behind = document.querySelectorAll('main, .foot');
+  function menu(open) {
+    root.classList.toggle('menu-open', open);
+    button.setAttribute('aria-expanded', open); button.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    behind.forEach(function (el) { el.inert = open; });
+  }
+  button.addEventListener('click', function () { menu(!root.classList.contains('menu-open')); });
+  head.addEventListener('click', function (e) { if (e.target.closest('a')) menu(false); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-open')) { menu(false); button.focus(); } });
+  matchMedia('(min-width: 761px)').addEventListener('change', function () { menu(false); });
 })();
 
 /* The sea: plays only while it is on screen, and never for people who ask for less motion. */

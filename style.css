@@ -84,7 +84,7 @@ h2 {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
   font-size: 15px; text-decoration: none;
 }
-.nav .nav-contact { display: none; }
+.nav .nav-contact, .menu-button { display: none; }
 .nav a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
 
 /* Button: a pill with printed dots gathered at its far end. cta.js draws them and rolls them across. */
@@ -128,9 +128,9 @@ h2 {
 .open h1 em { display: block; }
 
 .js .head { transition: background-color 160ms var(--ease), color 160ms var(--ease); }
-.js .head:not(.solid) { background: none; backdrop-filter: none; color: #fff; --focus: #fff; }
-.js .head:not(.solid) .logo img { filter: brightness(0) invert(1); }
-.js .head:not(.solid) .cta { --bg: #fff; }
+.js:not(.menu-open) .head:not(.solid) { background: none; backdrop-filter: none; color: #fff; --focus: #fff; }
+.js:not(.menu-open) .head:not(.solid) .logo img { filter: brightness(0) invert(1); }
+.js:not(.menu-open) .head:not(.solid) .cta { --bg: #fff; }
 
 /* Narrow screens: words above, picture below, still one green field. */
 @media (max-width: 960px) {
@@ -364,6 +364,32 @@ a.card:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
   .head .cta { display: none; }
   .nav { gap: 0; margin-right: -9px; }
   .nav .nav-contact { display: inline-flex; }
+
+  /* The menu: a round button that opens a full page of links. */
+  .js .menu-button {
+    position: relative; display: block; width: 44px; height: 44px; margin: 0 -4px 0 auto; padding: 0;
+    border: 0; border-radius: 50%; background: rgb(17 17 17 / .07); color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background-color 160ms var(--ease);
+  }
+  .js:not(.menu-open) .head:not(.solid) .menu-button { background: rgb(255 255 255 / .18); }
+  .menu-button:active { background: rgb(17 17 17 / .14); }
+  .menu-button span::before, .menu-button span::after {
+    content: ''; position: absolute; left: 13px; top: 21px; width: 18px; height: 2px; border-radius: 1px; background: currentColor;
+    transform: translateY(-3.5px); transition: transform 240ms var(--ease);
+  }
+  .menu-button span::after { transform: translateY(3.5px); }
+  .menu-open .menu-button span::before { transform: rotate(45deg); }
+  .menu-open .menu-button span::after { transform: rotate(-45deg); }
+  .js .nav {
+    position: absolute; left: 0; right: 0; top: 100%; height: calc(100vh - 60px); height: calc(100dvh - 60px); margin: 0; padding: 12px var(--gutter) 40px;
+    flex-direction: column; overflow-y: auto; background: var(--page); color: var(--ink);
+    visibility: hidden; opacity: 0; transition: opacity 160ms var(--ease), visibility 0s 160ms;
+  }
+  .js .nav a { min-height: 84px; padding: 0; border-bottom: 1px solid rgb(17 17 17 / .12); font: var(--display) 44px/1 var(--serif); letter-spacing: -.035em; }
+  .js .nav a:last-child { border: 0; }
+  .menu-open { overflow: hidden; }
+  .menu-open .head { background: var(--page); backdrop-filter: none; }
+  .menu-open .nav { visibility: visible; opacity: 1; transition: opacity 240ms var(--ease); }
   /* The opening fills the first screen, with the painting standing on its bottom edge. */
   .open { min-height: 100vh; min-height: 100svh; padding-bottom: 0; }
   .open-art { height: max(118vw, 100vh - 250px); height: max(118vw, 100svh - 250px); }

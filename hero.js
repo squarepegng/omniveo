@@ -1,6 +1,6 @@
 /* The opening is one living surface. The woman breathes, sways and blinks, and a glint crosses
    her glass. Scrolling sends a wave through everything, headline included, and the mouse
-   leaves ripples, as a finger does on water: strong where it touches, spreading, then gone.
+   or a finger leaves ripples, as a finger does on water: strong where it touches, spreading, then gone.
    The real headline and the still picture stay underneath, for screen readers, for people who
    ask for less motion, and for browsers that cannot do this. */
 (function () {
@@ -183,6 +183,23 @@
       drip(.55 + Math.min(gone / since, 1.5) * .3);
     }, { passive: true });
     hero.addEventListener('pointerleave', function () { over = false; });
+    // a finger: one clear drop where it lands, then a trail as it drags or scrolls. These are touch events
+    // because the browser stops sending pointer events once a scroll begins. Nothing here blocks the scroll.
+    function finger(e) {
+      var f = e.touches[0], since = performance.now() - shed, lands = e.type === 'touchstart';
+      if (!f) return;
+      mouse = [f.clientX, f.clientY];
+      if (!lands && (since < 110 || (from && Math.hypot(mouse[0] - from[0], mouse[1] - from[1]) < 22))) return;
+      touched = true; drip(lands ? 1.25 : .95);
+    }
+    var touched = false;
+    hero.addEventListener('touchstart', finger, { passive: true });
+    hero.addEventListener('touchmove', finger, { passive: true });
+    // on a phone nothing hints at the water, so one soft drop falls by her glass as the page opens
+    if (matchMedia('(hover: none)').matches) setTimeout(function () {
+      if (touched || !seen || scrollY > 40) return;
+      var b = hero.getBoundingClientRect(); mouse = [b.left + box[0] + box[2] * .62, b.top + box[1] + box[3] * .4]; drip(.9);
+    }, 1100);
 
     // one blink: 90ms down, 50ms closed, 170ms up
     function lid(ms) { return ms < 0 || ms > 310 ? 0 : ms < 90 ? ms / 90 : ms < 140 ? 1 : 1 - (ms - 140) / 170; }
