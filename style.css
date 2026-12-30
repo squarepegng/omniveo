@@ -425,6 +425,16 @@ a.card:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
 }
 
 /* The smallest phones: a tighter menu, so all three links fit. */
+/* Phones: letters sit closer together, in the headings and in the text under them. */
+@media (max-width: 760px) {
+  :where(p, li, a, small, button), .foot-cols span, .who span { letter-spacing: -.028em; }
+  .cta { letter-spacing: -.025em; }
+  .logo { letter-spacing: -.03em; }
+  .open h1, .motto, .aim h2, .mission h2, .story h2, .finale h2 { letter-spacing: -.056em; }
+  .chapter h3, .products-head h2, .card h3, .foot-brand p, .js .nav a { letter-spacing: -.05em; }
+  .who strong { letter-spacing: -.035em; }
+}
+
 @media (max-width: 359px) {
   .logo { font-size: 18px; gap: 5px; }
   .logo img { height: 16px; }
