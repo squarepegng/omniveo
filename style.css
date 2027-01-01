@@ -228,6 +228,8 @@ a.card:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
   .card { --t: 480ms cubic-bezier(.33, 0, .15, 1); transition: background-color var(--t), color 120ms linear; }
   .card img, .card::before, .card-dots { transition: opacity var(--t); }
   .card::before { background: radial-gradient(86% 46% at 0% 100%, var(--shade) 0%, color-mix(in srgb, var(--shade) 72%, transparent) 45%, transparent 100%); }
+  /* The chessboard's squares go quiet behind the name. */
+  .card-stratemark::before { background: radial-gradient(74% 40% at 0% 100%, var(--shade) 0%, color-mix(in srgb, var(--shade) 88%, transparent) 55%, transparent 100%); }
   .card-more { grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--t), opacity 240ms linear; }
   .card-more > div { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
   .card-line { color: inherit; }
@@ -418,8 +420,8 @@ a.card:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
   .grid { grid-template-columns: 1fr; }
   .card, .card-wide { min-height: 440px; }
   /* The painting keeps the top of the card and the words the bottom, so neither covers the other. */
-  .card-stratemark { min-height: 560px; }
-  .card-stratemark img { height: 350px; object-position: 56% 0; -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
+  .card-stratemark { min-height: 596px; }
+  .card-stratemark img { height: 350px; object-position: 56% 0; -webkit-mask: linear-gradient(#000 74%, transparent); mask: linear-gradient(#000 74%, transparent); }
   .card-stratemark { background-color: var(--shade); }
   .card-lumen img { height: 80%; object-position: 90% 50%; -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
   .aim, .aim-vision { grid-template-columns: 1fr; row-gap: 32px; }

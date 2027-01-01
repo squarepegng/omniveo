@@ -1,6 +1,6 @@
-/* The opening is one living surface. The woman breathes and blinks. Her hand and the glass are a separate
-   layer in front of her: the hand turns from the elbow, drawing the glass away from her face and back, and
-   the printed dots belong to the glass, so they show whatever is behind it at that moment. Scrolling sends a wave through everything, headline included, and the mouse
+/* The opening is one living surface. The woman holds still, breathes and blinks. Her hand and the glass are
+   a separate layer in front of her: the glass drifts a little, and the printed dots belong to it, so they
+   show whatever is behind it at that moment and nothing of her ever comes through it. Scrolling sends a wave through everything, headline included, and the mouse
    or a finger leaves ripples, as a finger does on water: strong where it touches, spreading, then gone.
    The real headline and the still picture stay underneath, for screen readers, for people who
    ask for less motion, and for browsers that cannot do this. */
@@ -12,7 +12,7 @@
   // between them only look up the painting.
   var VERT = [
     'precision highp float;',
-    'attribute vec2 a; uniform vec2 size, look, arm; uniform vec4 box, drops[8]; uniform float t, wave, roll;',
+    'attribute vec2 a; uniform vec2 size, arm; uniform vec4 box, drops[8]; uniform float t, wave, roll;',
     'varying vec2 place, at, hold; varying float light;',
     'const float A = 1.5;',
     'void main(){',
@@ -39,19 +39,9 @@
 // her hand and the glass, in the painting's own pixels: they turn about the elbow, which is below the picture
     '  vec2 elbow = vec2(655., 1120.), r = (p * vec2(1248., 832.) - elbow) / arm.y;',
     '  hold = elbow + vec2(cos(arm.x) * r.x + sin(arm.x) * r.y, cos(arm.x) * r.y - sin(arm.x) * r.x);',
-    // her head moves very little, and as one solid thing, so her face never stretches
-    '  float w = (1. - smoothstep(.52, .95, p.y)) * smoothstep(.44, .54, p.x);',
-    '  p.x -= w * (.0022 * sin(t * .83) + .0012 * sin(t * 1.37 + 1.) + look.x * .003);',
-    '  p.y -= w * (.0016 * sin(t * .61 + 2.) + look.y * .002);',
-    '  vec2 c = vec2(.745, .70), d = (p - c) * vec2(A, 1.);',
-    '  float turn = .0060 * sin(t * .69 + .6) * w;',
-    '  p = c + vec2(cos(turn) * d.x - sin(turn) * d.y, sin(turn) * d.x + cos(turn) * d.y) / vec2(A, 1.);',
         // breathing: shoulders and chest lift
     '  float chest = smoothstep(.62, .80, p.y) * (1. - smoothstep(.90, 1., p.y)) * smoothstep(.56, .68, p.x);',
     '  p.y += chest * .0075 * (.5 + .5 * sin(t * 1.45));',
-    // loose hair at the nape and bun trails behind
-    '  float hair = smoothstep(.78, .86, p.x) * smoothstep(.12, .24, p.y) * (1. - smoothstep(.50, .60, p.y));',
-    '  p.x += hair * (.0032 * sin(t * .83 - .9) + .0016 * sin(t * 2.1 + p.y * 22.));',
     // each swell catches light on one side and shade on the other, so the plain green ripples too
     '  float slope = cos(v0.y * 15. + roll + sin(v0.x * 5. + roll * .4)) + .45 * cos(v0.y * 34. - roll * 1.5 + v0.x * 6.);',
     '  light = 1. + wave * calm * mix(.10, .04, her) * slope + glow * calm * mix(.13, .07, her);',
@@ -61,17 +51,17 @@
   ].join('\n');
   var FRAG = [
     'precision highp float;',
-    'uniform sampler2D open, shut, words, wall, hand; uniform vec2 size; uniform vec4 frame; uniform float across, said, blink, glint, fine;',
+    'uniform sampler2D open, shut, words, wall, hand, tone; uniform vec2 size; uniform vec4 frame; uniform float across, said, blink, glint, fine;',
     'varying vec2 place, at, hold; varying float light;',
-    // the woman alone, with both lids coming down together when she blinks
-    'vec3 her(vec2 p){',
-    '  vec3 c = texture2D(open, p).rgb;',
-    '  vec2 e = (p * vec2(1248., 832.) - vec2(715., 262.)) / vec2(175., 80.);',
+    // the woman as the glass shows her, in the greys of the old print, with the lid coming down when she blinks
+    'vec4 her(vec2 q){',
+    '  float lid = 0.; vec3 c = texture2D(tone, (q - vec2(620., 140.)) / vec2(310., 372.)).rgb;',
+    '  vec2 e = (q - vec2(725., 255.)) / vec2(150., 90.);',
     '  if (blink > 0. && e.x > 0. && e.x < 1. && e.y > 0. && e.y < 1.) {',
     '    float line = mix(.18, 1.1, blink), edge = smoothstep(0., .05, e.x) * smoothstep(0., .05, 1. - e.x) * smoothstep(0., .08, e.y) * smoothstep(0., .1, 1. - e.y);',
-    '    c = mix(c, texture2D(shut, e).rgb, edge * (1. - smoothstep(line - .06, line + .03, e.y)));',
+    '    lid = edge * (1. - smoothstep(line - .06, line + .03, e.y)); c = mix(c, texture2D(shut, e).rgb, lid);',
     '  }',
-    '  return c;',
+    '  return vec4(c, lid);',
     '}',
     // a part of the hand picture, nothing outside it. The forearm carries on below the picture
     'vec4 over(vec2 h, vec4 b, float from){',
@@ -85,7 +75,7 @@
     '  float gx = (h.x - 650.) / 258., top = mix(197., 167., gx), bot = mix(468.5, 479.5, gx), gy = (h.y - top) / (bot - top);',
     '  float in4 = min(min(h.x - 650., 908. - h.x), min(h.y - top, bot - h.y));',
     '  float pane = clamp(in4 * fine + .5, 0., 1.);',
-    '  vec3 col = her(p);',
+    '  vec3 col = texture2D(open, p).rgb;',
     // brushwork on the wall behind her only: anything olive is wall, so skin, hair and dress stay clean.
     // It hangs still while she sways, and bends with the water
     '  float hi = max(col.g, .004);',
@@ -95,21 +85,28 @@
     // through the glass everything is printed in dots: white on dark, black on light, on a diagonal grid
     // fixed to the glass. Her thumb is behind it, so it is printed too
     '  if (pane > 0.) {',
-    '    vec2 cell = vec2(gx * 43., gy * 48.) * 3.14159265 * 2.;',
-    '    vec2 shift = vec2(-3., 2.) / vec2(1248., 832.);',
-    '    vec3 seen = her(p + shift);',
+    '    vec4 face = her(p * vec2(1248., 832.)); vec3 seen = face.rgb;',
     '    vec4 th = over(h, vec4(655., 410., 64., 60.), 160.); seen = seen * (1. - th.a) + th.rgb;',
-    '    float lum = clamp((dot(seen, vec3(.30, .59, .11)) - .15) / .74, 0., 1.); lum = .012 + .93 * lum * lum * (3. - 2. * lum);',
-    '    float grid = .5 + .5 * cos(cell.x) * cos(cell.y);',
-    '    float soft = clamp(.34 / fine, .10, .34);',
-    '    vec3 dots = mix(vec3(.085, .088, .066), vec3(.965, .955, .93), smoothstep(-soft, soft, lum + grid - 1.));',
+    '    float lum = dot(seen, vec3(.30, .59, .11));',
+    // the very grid of the painted glass, measured from it: two crossing waves that bend slightly
+    '    float a = (h.x - 780.) / 100., b = (h.y - 330.) / 100.;',
+    '    float one = 1.10232 * (h.x - 780.) + 1.09463 * (h.y - 330.) + 3.82183 + .02423 * a + .46728 * b + .03655 * a * a + .02261 * a * b + .04699 * b * b;',
+    '    float two = 1.10232 * (h.x - 780.) - 1.09463 * (h.y - 330.) + 4.05513 + .06702 * a - .42373 * b + .11523 * a * a - .00414 * a * b + .00353 * b * b;',
+    '    float grid = .5 + .25 * (cos(one) + cos(two));',
+    // dots grow with the light behind them, and cover exactly as much as it asks for
+    '    float area = clamp((lum - .09) / .84, .025, .975), cover = area + .07 * sin(6.2831853 * area), soft = clamp(.32 / fine, .10, .34);',
+    // the glass is see-through: her own colour shows in the light parts and the olive wall in the dark ones
+    '    vec3 real = mix(texture2D(open, p).rgb, seen * vec3(1.06, .84, .68), face.a) * (1. - th.a) + vec3(.80, .62, .50) * th.a; float deep = dot(real, vec3(.30, .59, .11));',
+    '    vec3 ink = real * min(.34, .10 / max(deep, .02)), paper = mix(vec3(.985, .970, .950), real / max(max(real.r, real.g), .02), .34);',
+    '    vec3 dots = mix(ink, paper, smoothstep(-soft, soft, cover + grid - 1.)); dots = mix(dots, real, .26);',
     // a soft glint travels across the glass
     '    float band = exp(-pow((gx + gy * .30 - .3 - glint) * 5.5, 2.));',
-    '    dots += band * .16 * (.35 + dots);',
-    // its edges: a thin bright line, and the thickness of the pane on the side nearest to us
-    '    float side = smoothstep(903.2, 903.8, h.x);',
-    '    dots = mix(dots, vec3(.80, .83, .80), (1. - smoothstep(1., 2.2, in4)) * .92);',
-    '    dots = mix(dots, mix(vec3(.42, .46, .42), vec3(.90, .92, .90), smoothstep(905.4, 906.2, h.x)), side);',
+    '    dots += band * .10 * (.35 + dots);',
+    // its edges: a thin bright line all round, and on the near side the dark thickness of the pane
+    '    float side = smoothstep(901.2, 902., h.x);',
+    '    dots = mix(dots, vec3(.12, .125, .11) + .42 * smoothstep(.62, .95, grid), side * .9);',
+    '    dots = mix(dots, vec3(.90, .93, .92), .85 * smoothstep(898.6, 899.4, h.x) * (1. - side));',
+    '    dots = mix(dots, vec3(.78, .81, .76), (1. - smoothstep(.8, 1.9, in4)) * mix(.80, .45, side));',
     '    col = mix(col, dots, pane);',
     '  }',
     // her fingers hold it from the front
@@ -126,7 +123,7 @@
 
   function load(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
 
-  Promise.all([load('img/hero-woman.jpg?v=d4ebcc4c'), load('img/hero-blink.jpg?v=f4d53ac6'), load('img/olive-brush.jpg?v=70602800'), load('img/hero-hand.png?v=5e5abb42'), document.fonts ? document.fonts.ready : 0]).then(function (pics) {
+  Promise.all([load('img/hero-woman.jpg?v=3368c707'), load('img/hero-blink.jpg?v=e6072d87'), load('img/olive-brush.jpg?v=70602800'), load('img/hero-hand.png?v=3b4825c2'), load('img/hero-glass.jpg?v=f9f9a501'), document.fonts ? document.fonts.ready : 0]).then(function (pics) {
     var c = document.createElement('canvas');
     c.className = 'open-water'; c.setAttribute('aria-hidden', 'true');
     var g = c.getContext('webgl', { alpha: false, antialias: false });
@@ -163,8 +160,12 @@
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, pics[3]); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
-    var u = {}; ['hand', 'arm', 'fine', 'wall', 'open', 'shut', 'words', 'size', 'box', 'frame', 'across', 'said', 't', 'blink', 'glint', 'look', 'wave', 'roll', 'drops'].forEach(function (k) { u[k] = g.getUniformLocation(prog, k); });
-    g.uniform1i(u.open, 0); g.uniform1i(u.shut, 1); g.uniform1i(u.words, 2); g.uniform1i(u.wall, 3); g.uniform1i(u.hand, 4);
+    g.activeTexture(g.TEXTURE5); g.bindTexture(g.TEXTURE_2D, g.createTexture());
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, pics[4]);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+    var u = {}; ['tone', 'hand', 'arm', 'fine', 'wall', 'open', 'shut', 'words', 'size', 'box', 'frame', 'across', 'said', 't', 'blink', 'glint', 'wave', 'roll', 'drops'].forEach(function (k) { u[k] = g.getUniformLocation(prog, k); });
+    g.uniform1i(u.open, 0); g.uniform1i(u.shut, 1); g.uniform1i(u.words, 2); g.uniform1i(u.wall, 3); g.uniform1i(u.hand, 4); g.uniform1i(u.tone, 5);
 
     var hero = still.closest('.open'), title = hero.querySelector('h1'), ease = 1, box = [0, 0, 1, 1];
 
@@ -275,11 +276,9 @@
       g.uniform1f(u.t, clock / 1000);
       g.uniform1f(u.blink, lid(clock - next));
       g.uniform1f(u.glint, (clock / 1000 % 9) / 2.6 * 1.9 - .5);
-      g.uniform2f(u.look, look[0], look[1]);
-      // the hand: rest in front of her face, draw the glass out towards us, hold, and bring it back. A small
-      // unsteadiness is always there, as in any raised hand
-      var s = clock / 1000, beat = (s + 9.2) % 11, out = beat < 2.6 ? soft(beat / 2.6) : beat < 4.4 ? 1 : beat < 7.4 ? 1 - soft((beat - 4.4) / 3) : 0;
-      g.uniform2f(u.arm, -(.027 * out + .0022 * Math.sin(s * 1.13) + .0012 * Math.sin(s * 2.3) - look[0] * .006), 1 + .034 * out + .002 * Math.sin(s * .9));
+      // the hand: the glass rests over her face, drifts a little to the side and comes back, never quite still
+      var s = clock / 1000, out = .5 - .5 * Math.cos(s * .62);
+      g.uniform2f(u.arm, -(.0125 * out + .0011 * Math.sin(s * 1.13) + .0006 * Math.sin(s * 2.3) - look[0] * .002), 1 + .006 * out);
       g.drawElements(g.TRIANGLES, tris.length, g.UNSIGNED_SHORT, 0);
     }
     fit(); new ResizeObserver(fit).observe(hero);
