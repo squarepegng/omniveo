@@ -137,7 +137,7 @@ h2 {
 /* Narrow screens: words above, picture below, still one green field. */
 @media (max-width: 960px) {
   .open { display: block; min-height: 0; padding-bottom: min(118vw, 700px); }
-  .open-art { height: min(118vw, 700px); width: 100%; max-width: none; object-fit: cover; object-position: 88% 100%; -webkit-mask: linear-gradient(transparent, #000 12%); mask: linear-gradient(transparent, #000 12%); }
+  .open-art { height: min(118vw, 700px); width: 100%; max-width: none; object-fit: cover; object-position: 87% 100%; -webkit-mask: linear-gradient(transparent, #000 12%); mask: linear-gradient(transparent, #000 12%); }
   .open-text { padding-block: 124px 0; }
   .open h1 { font-size: max(min(10.6vw, 44px), min(8.8vw, 76px)); max-width: 9em; }
 }
@@ -399,7 +399,7 @@ a.card:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
   .menu-open .nav { visibility: visible; opacity: 1; transition: opacity 240ms var(--ease); }
   /* The opening fills the first screen, with the painting standing on its bottom edge. */
   .open { min-height: 100vh; min-height: 100svh; padding-bottom: 0; }
-  .open-art { height: max(300px, 100vh - 250px); height: max(300px, 100svh - 250px); }
+  .open-art { height: max(300px, 100vh - 286px); height: max(300px, 100svh - 286px); }
   /* The headline stays clear above her head, on short screens too. */
   .open-text { padding-top: 112px; }
   .finale { height: 820px; background: #59636a url(img/sea-still.jpg?v=1d26a221) 96% 0 / auto 1300px no-repeat; }
