@@ -420,8 +420,9 @@ a.card:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
   .grid { grid-template-columns: 1fr; }
   .card, .card-wide { min-height: 440px; }
   /* The painting keeps the top of the card and the words the bottom, so neither covers the other. */
-  .card-stratemark { min-height: 596px; }
-  .card-stratemark img { height: 350px; object-position: 56% 0; -webkit-mask: linear-gradient(#000 74%, transparent); mask: linear-gradient(#000 74%, transparent); }
+  /* On wider single columns the painting grows with the card, so the queen is never cut off. */
+  .card-stratemark { --art: clamp(350px, 100vw - 40px, 600px); min-height: calc(var(--art) + 246px); }
+  .card-stratemark img { height: var(--art); object-position: 56% 0; -webkit-mask: linear-gradient(#000 74%, transparent); mask: linear-gradient(#000 74%, transparent); }
   .card-stratemark { background-color: var(--shade); }
   .card-lumen img { height: 80%; object-position: 90% 50%; -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
   .aim, .aim-vision { grid-template-columns: 1fr; row-gap: 32px; }
@@ -490,3 +491,6 @@ a.card:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+/* With a mouse, a narrow window shows only the name under the chess painting, so the card needs less room. */
+@media (max-width: 760px) and (hover: hover) { .card-stratemark { min-height: calc(var(--art) + 70px); } }
