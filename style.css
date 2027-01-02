@@ -133,7 +133,7 @@ h2 {
 .open-quote p { font-style: italic; text-wrap: balance; }
 .open-quote footer { margin-top: 8px; display: flex; justify-content: flex-end; }
 .open-quote footer img { width: 104px; height: auto; filter: brightness(0) invert(1); opacity: .9; }
-@media (max-width: 960px) { .open-quote { --h: min(118vw, 700px); right: calc(var(--h) * .62); bottom: calc(var(--h) * .2); font-size: 11px; max-width: 13em; } .open-quote footer img { width: 80px; } }
+@media (max-width: 960px) { .open-quote { position: static; margin-top: 20px; max-width: 22em; font-size: 12px; text-align: left; } .open-quote footer { justify-content: flex-start; } .open-quote footer img { width: 84px; } }
 
 .js .head { transition: background-color 160ms var(--ease), color 160ms var(--ease); }
 .js:not(.menu-open) .head:not(.solid) { background: none; backdrop-filter: none; color: #fff; --focus: #fff; }
