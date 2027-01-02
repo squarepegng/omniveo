@@ -16,7 +16,7 @@
 <link rel="icon" href="img/mark-white.png?v=83cfc244" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=9299de9e">
+<link rel="stylesheet" href="style.css?v=9fcc799d">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -38,7 +38,7 @@
 <main id="main">
 
   <section class="open">
-    <picture><source srcset="img/hero-brushed.jpg?v=382a9007" media="(prefers-reduced-motion: reduce)"><img class="open-art" src="img/hero.jpg?v=586173a1" width="1248" height="832" fetchpriority="high" alt="Painting of a woman in profile holding a sheet of glass to her eye. Through the glass her face turns into black and white dots."></picture>
+    <picture><source srcset="img/hero-brushed.jpg?v=f1dc00d8" media="(prefers-reduced-motion: reduce)"><img class="open-art" src="img/hero.jpg?v=efed89e0" width="1248" height="832" fetchpriority="high" alt="Painting of a woman in profile holding a sheet of glass up in front of her face. Seen through the glass, her face is printed in black and white dots."></picture>
     <div class="wrap open-text">
       <h1>Intelligence for a more capable human</h1>
     </div>
@@ -46,8 +46,8 @@
 
   <div class="ground-sage">
   <section class="preface" aria-label="What the name means">
-    <p class="motto">To see it <img class="eye" src="img/eye.png?v=35fb1f84" width="728" height="456" alt=""> <em>all</em><sup><a href="#note" aria-label="Note 1">[1]</a></sup></p>
-    <p class="note" id="note"><span>[1]</span> What our name means. <em>Omni</em> is Latin for “all”. <em>Veo</em> is Spanish for “I&nbsp;see”. Put together, it means to see it all.</p>
+    <p class="motto">To see it <img class="eye" src="img/eye.png?v=35fb1f84" width="728" height="456" alt=""> <em>all</em></p>
+    <p class="note">What our name means. <em>Omni</em> is Latin for “all”. <em>Veo</em> is Spanish for “I&nbsp;see”. Put together, it means to see it all.</p>
   </section>
 
   <section class="products wrap" id="products">
@@ -194,12 +194,12 @@
     </div>
     <div class="foot-base">
       <small>© 2026 OmniVeo, Inc.</small>
-      <small>Built with love in California, Lagos and Dhaka</small>
+      <small>Built with love&nbsp;<span class="heart" aria-hidden="true">❤️</span>&nbsp; in California, Lagos and Dhaka</small>
     </div>
   </div>
 </footer>
 
-<script src="hero.js?v=f9b07774" defer></script>
+<script src="hero.js?v=d1cda222" defer></script>
 <script src="cta.js?v=27f1cd3d" defer></script>
 <script src="mission.js?v=6d671b40" defer></script>
 <script src="cards.js?v=dad262f6" defer></script>
@@ -209,6 +209,10 @@
 (function () {
   var head = document.querySelector('.head'), line = document.querySelector('.open h1');
   new IntersectionObserver(function (es) { head.classList.toggle('solid', es[es.length - 1].intersectionRatio < .99); }, { rootMargin: '-72px 0px 9999px 0px', threshold: [.99, 1] }).observe(line);
+
+  // the marker is pulled across the two words when they come into view
+  var note = document.querySelector('.note');
+  new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { note.classList.add('seen'); o.disconnect(); } }, { threshold: 1, rootMargin: '0px 0px -12% 0px' }).observe(note);
 
   /* Phones: the links live behind a menu button. While it is open the page behind stays still and out of reach. */
   var button = document.querySelector('.menu-button'), root = document.documentElement, behind = document.querySelectorAll('main, .foot');

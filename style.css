@@ -152,11 +152,16 @@ h2 {
 .motto { font: var(--display) clamp(40px, 6vw, 86px)/1.05 var(--serif); letter-spacing: -.042em; text-wrap: balance; }
 .motto em { white-space: nowrap; }
 .eye { display: inline-block; width: auto; height: 1.18em; margin: -.3em .02em; vertical-align: -.06em; }
-.motto sup { font: 400 clamp(14px, 1.3vw, 18px)/0 var(--serif); letter-spacing: 0; vertical-align: 1.9em; margin-left: .2em; }
-.motto sup a { text-decoration: none; padding: 14px 8px; margin: -14px -8px; }
-.note { width: min(100%, 27em); margin: clamp(32px, 3.4vw, 48px) auto 0; text-align: left; font: italic 400 18px/1.6 var(--serif); text-wrap: pretty; }
-.note span { font-style: normal; }
-.note em { font-style: normal; }
+.note { width: min(100%, 27em); margin: clamp(32px, 3.4vw, 48px) auto 0; text-align: center; font: italic 400 18px/1.7 var(--serif); text-wrap: balance; }
+/* Two words marked with a real yellow marker (img/marker-*.png): one stroke each, streaky ink,
+   rough ends, a dry tail. It is pulled across when it comes into view. */
+.note em { position: relative; isolation: isolate; font-style: normal; white-space: nowrap; }
+.note em::before { content: ''; position: absolute; z-index: -1; left: -.42em; right: -.5em; top: -.08em; height: 1.72em; background: url(img/marker-omni.png?v=99468e70) 0 0 / 100% 100% no-repeat; transform: rotate(-1.6deg); }
+.note em ~ em::before { background-image: url(img/marker-veo.png?v=803e2dd2); transform: rotate(1.2deg); }
+.js .note em::before { clip-path: inset(-10% 100% -10% 0); }
+.js .note.seen em::before { clip-path: inset(-10% -2% -10% 0); transition: clip-path 480ms cubic-bezier(.5, 0, .2, 1) 120ms; }
+.js .note.seen em ~ em::before { transition-delay: 680ms; }
+@media (prefers-reduced-motion: reduce) { .js .note em::before { clip-path: none; } .js .note.seen em::before { transition: none; } }
 
 /* Mission: one wide painted band with the words on its plain side */
 .mission { position: relative; isolation: isolate; overflow: hidden; background: #a4482a; color: #fff; }
@@ -401,7 +406,7 @@ a.card:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
   .menu-open .nav { visibility: visible; opacity: 1; transition: opacity 240ms var(--ease); }
   /* The opening fills the first screen, with the painting standing on its bottom edge. */
   .open { min-height: 100vh; min-height: 100svh; padding-bottom: 0; }
-  .open-art { height: max(300px, 100vh - 286px); height: max(300px, 100svh - 286px); }
+  .open-art { height: min(max(300px, 100vh - 286px), 136vw); height: min(max(300px, 100svh - 286px), 136vw); object-position: 85% 100%; } /* never so tall that her hand leaves the screen */
   /* The headline stays clear above her head, on short screens too. */
   .open-text { padding-top: 112px; }
   .finale { height: 820px; background: #59636a url(img/sea-still.jpg?v=1d26a221) 96% 0 / auto 1300px no-repeat; }
@@ -494,3 +499,5 @@ a.card:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
 
 /* With a mouse, a narrow window shows only the name under the chess painting, so the card needs less room. */
 @media (max-width: 760px) and (hover: hover) { .card-stratemark { min-height: calc(var(--art) + 70px); } }
+
+.heart { letter-spacing: 0; margin-right: .18em; }
